@@ -108,6 +108,15 @@ const bowl=new THREE.Mesh(new THREE.LatheGeometry(bowlProfile,72),new THREE.Mesh
 // Núcleo oscuro profundo, sin suelo ni superficie visible dentro del agujero.
 const abyss=new THREE.Mesh(new THREE.CircleGeometry(.48,64),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide}));abyss.rotation.x=-Math.PI/2;abyss.position.y=-1.43;hole.add(abyss);
 const abyssWall=new THREE.Mesh(new THREE.CylinderGeometry(.48,.12,1.15,48,1,true),new THREE.MeshBasicMaterial({color:0x000105,side:THREE.DoubleSide}));abyssWall.position.y=-.82;hole.add(abyssWall);
+// Tapa visual de abismo: oculta por completo el suelo que antes se veía a través del centro.
+const abyssCanvas=document.createElement('canvas');abyssCanvas.width=512;abyssCanvas.height=512;
+const ax=abyssCanvas.getContext('2d'),ag=ax.createRadialGradient(256,256,8,256,256,256);
+ag.addColorStop(0,'#000000');ag.addColorStop(.48,'#010208');ag.addColorStop(.78,'#030b15');ag.addColorStop(1,'#07121b');
+ax.fillStyle=ag;ax.fillRect(0,0,512,512);
+for(let k=0;k<5;k++){ax.beginPath();ax.arc(256,256,70+k*35,0,Math.PI*2);ax.strokeStyle='rgba(18,53,68,'+(0.16-k*.02)+')';ax.lineWidth=3;ax.stroke()}
+const abyssTex=new THREE.CanvasTexture(abyssCanvas);abyssTex.colorSpace=THREE.SRGBColorSpace;
+const abyssCap=new THREE.Mesh(new THREE.CircleGeometry(.9,72),new THREE.MeshBasicMaterial({map:abyssTex,color:0x17232c,side:THREE.DoubleSide}));
+abyssCap.rotation.x=-Math.PI/2;abyssCap.position.y=.155;hole.add(abyssCap);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.94,.075,12,72),new THREE.MeshBasicMaterial({color:0x34dfff}));ring.rotation.x=Math.PI/2;ring.position.y=.04;hole.add(ring);
 const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.14,.018,8,72),new THREE.MeshBasicMaterial({color:0x8cf4ff,transparent:true,opacity:.65}));ring2.rotation.x=Math.PI/2;ring2.position.y=.03;hole.add(ring2);
 const vortexGeo=new THREE.BufferGeometry(),N=220,pos=new Float32Array(N*3),phases=new Float32Array(N),speeds=new Float32Array(N);for(let i=0;i<N;i++){phases[i]=Math.random();speeds[i]=.35+Math.random()*.9}vortexGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));const vortex=new THREE.Points(vortexGeo,new THREE.PointsMaterial({color:0x80edff,size:.075,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(vortex);
@@ -130,12 +139,10 @@ const p=vortexGeo.attributes.position.array;for(let i=0;i<N;i++){phases[i]+=dt*s
 // Inicio y actualización de la succión: los objetos se animan antes de desaparecer.
 for(const obj of [...items,...buildings]){
  if(obj.gone||obj.sucking)continue;const m=obj.mesh,dist=Math.hypot(m.position.x-hole.position.x,m.position.z-hole.position.z);
- const canEat=holeRadius>=obj.r,range=canEat?4.2:0;
+ const canEat=holeRadius>=obj.r,range=holeRadius+obj.r*.18;
  if(canEat&&dist<range){
   obj.sucking=true;obj.suckTime=0;obj.suckDuration=.48+Math.min(.35,dist*.045);obj.startScale=m.scale.clone();obj.startPos=m.position.clone();obj.startRot=m.rotation.clone();obj.big=obj.kind==='building';
   activeSucks.push(obj);
- }else if(canEat&&dist<5.8){
-  const pull=(1-dist/5.8)*dt*2.2;m.position.x+=(hole.position.x-m.position.x)*pull;m.position.z+=(hole.position.z-m.position.z)*pull;
  }
 }
 for(let i=activeSucks.length-1;i>=0;i--){
@@ -149,7 +156,7 @@ for(let i=activeSucks.length-1;i>=0;i--){
  if(obj.big){m.rotation.z+=(hole.position.x-obj.startPos.x)*dt*.12;m.rotation.x+=(hole.position.z-obj.startPos.z)*dt*.12}
  if(t>=1){
   scene.remove(m);obj.gone=true;obj.sucking=false;obj.respawnAt=elapsed+5;activeSucks.splice(i,1);score+=obj.value;eaten++;score=Math.round(score);scoreEl.textContent=score;countEl.textContent=eaten;bump(scoreEl);burstAt(hole.position.x,hole.position.z,obj.big);
-  if(eaten>=10&&level<1||eaten>=25&&level<2||eaten>=45&&level<3||eaten>=75&&level<4){level++;holeRadius=[.92,1.3,1.8,2.45,3.25][level];sizeEl.textContent=(holeRadius/.92).toFixed(1);hole.scale.setScalar(holeRadius/.92);bump(sizeEl);notify()}
+  if(eaten>=20&&level<1||eaten>=55&&level<2||eaten>=110&&level<3||eaten>=190&&level<4){level++;holeRadius=[.92,1.12,1.38,1.72,2.15][level];sizeEl.textContent=(holeRadius/.92).toFixed(1);hole.scale.setScalar(holeRadius/.92);bump(sizeEl);notify()}
  }
 }
 for(const obj of [...items,...buildings]){if(obj.gone&&!obj.sucking&&obj.respawnAt!==undefined&&elapsed>=obj.respawnAt){obj.gone=false;obj.respawnAt=undefined;obj.mesh.position.set(obj.homeX,obj.homeY,obj.homeZ);obj.mesh.rotation.set(0,0,0);obj.mesh.scale.set(1,1,1);scene.add(obj.mesh)}}

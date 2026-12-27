@@ -82,27 +82,35 @@ function addBuilding(x,z,w,d,h,color){
  const step=new THREE.Mesh(new THREE.BoxGeometry(1,.16,.42),trim);step.position.set(0,.08,d/2+.2);g.add(step);
  scene.add(g);buildings.push({mesh:g,r:Math.max(w,d)*.55+h*.05,kind:'building',value:30+h*2,homeX:x,homeY:0,homeZ:z});
 }
-const treeGeo=new THREE.IcosahedronGeometry(.72,1),trunkGeo=new THREE.CylinderGeometry(.16,.22,1.2,7);
+const treeGeo=new THREE.IcosahedronGeometry(.72,1),trunkGeo=new THREE.CylinderGeometry(.13,.24,1.35,9);
 function addTree(x,z){
  const g=new THREE.Group(),trunk=new THREE.Mesh(trunkGeo,mat(0x805338));trunk.position.y=.6;trunk.castShadow=true;g.add(trunk);
  const green=mat([0x43895a,0x5a9b5c,0x357b50][Math.floor(Math.random()*3)],.92);
  for(let i=0;i<4;i++){const crown=new THREE.Mesh(treeGeo,green);const a=i*Math.PI*2/5;crown.position.set(Math.cos(a)*.38,1.48+(i%2)*.18,Math.sin(a)*.38);crown.scale.set(1.05,.92+Math.random()*.2,1.05);crown.castShadow=true;g.add(crown)}
  g.position.set(x,0,z);scene.add(g);items.push({mesh:g,r:.82,kind:'tree',value:8,homeX:x,homeY:0,homeZ:z});
 }
-function addCar(x,z){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,.48,2.2),mat([0xd95e48,0x3c83b8,0xe2b84f,0xeeeeea][Math.floor(Math.random()*4)],.38));base.position.y=.48;base.castShadow=true;g.add(base);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.08,.55,1.05),mat(0x9bc5d3,.3,.15));cab.position.set(0,.94,-.1);g.add(cab);g.position.set(x,0,z);scene.add(g);items.push({mesh:g,r:.78,kind:'car',value:15,homeX:x,homeY:0,homeZ:z})}
+function addCar(x,z){const g=new THREE.Group();const paint=mat([0xd95e48,0x3c83b8,0xe2b84f,0xeeeeea][Math.floor(Math.random()*4)],.38);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.42,.42,2.25),paint);base.position.y=.43;base.castShadow=true;g.add(base);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.36,.16,.58),paint);hood.position.set(0,.7,.78);g.add(hood);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(1.08,.57,1.08),mat(0x8fc4d5,.28,.12));cab.position.set(0,.88,-.12);cab.castShadow=true;g.add(cab);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(.96,.08,.94),mat(0xe9d8b7,.5));roof.position.set(0,1.2,-.12);g.add(roof);
+ const wheelGeo=new THREE.CylinderGeometry(.2,.2,.13,12),wheelMat=mat(0x20252a,.9);for(const xx of [-.73,.73])for(const zz of [-.68,.72]){const wheel=new THREE.Mesh(wheelGeo,wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.25,zz);g.add(wheel)}g.position.set(x,0,z);scene.add(g);items.push({mesh:g,r:.78,kind:'car',value:15,homeX:x,homeY:0,homeZ:z})}
 for(let z=-25;z<=23;z+=8)for(let x=-25;x<=23;x+=8){if(Math.abs(x)<7&&Math.abs(z)<7)continue;if(Math.random()<.58)addBuilding(x+(Math.random()-.5)*1.5,z+(Math.random()-.5)*1.5,2.6+Math.random()*1.8,2.6+Math.random()*1.8,3+Math.random()*8,0xffffff);else addTree(x,z)}
 for(let i=0;i<26;i++){const x=(Math.random()-.5)*36,z=(Math.random()-.5)*36;if(Math.abs(x)>7||Math.abs(z)>7)addCar(x,z)}
 // Geometría compartida para coleccionables: reduce memoria y draw calls.
-const sharedPropGeo=new THREE.DodecahedronGeometry(.28,0);
+const sharedPropGeo=new THREE.IcosahedronGeometry(.28,1);
 // props and collectibles
 for(let i=0;i<65;i++){const x=(Math.random()-.5)*38,z=(Math.random()-.5)*38;if(Math.abs(x)<5&&Math.abs(z)<5)continue;const m=new THREE.Mesh(sharedPropGeo,mat([0xf2c14e,0x54b7a2,0xd98262][i%3],.5));m.position.set(x,.3,z);m.castShadow=true;scene.add(m);items.push({mesh:m,r:.36,kind:'prop',value:5,homeX:x,homeY:.3,homeZ:z})}
 const hole=new THREE.Group();scene.add(hole);
-const bowlProfile=[new THREE.Vector2(.08,-.42),new THREE.Vector2(.22,-.35),new THREE.Vector2(.4,-.23),new THREE.Vector2(.58,-.1),new THREE.Vector2(.74,.015),new THREE.Vector2(.88,.055)];
-const bowl=new THREE.Mesh(new THREE.LatheGeometry(bowlProfile,64),new THREE.MeshStandardMaterial({color:0x050b18,metalness:.42,roughness:.22,side:THREE.DoubleSide}));bowl.position.y=.12;bowl.castShadow=true;hole.add(bowl);
-const innerGlow=new THREE.Mesh(new THREE.CircleGeometry(.72,48),new THREE.MeshBasicMaterial({color:0x020713}));innerGlow.rotation.x=-Math.PI/2;innerGlow.position.y=-.19;hole.add(innerGlow);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.92,.085,12,64),new THREE.MeshBasicMaterial({color:0x34dfff}));ring.rotation.x=Math.PI/2;ring.position.y=.04;hole.add(ring);
-const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.12,.025,8,64),new THREE.MeshBasicMaterial({color:0x8cf4ff,transparent:true,opacity:.65}));ring2.rotation.x=Math.PI/2;ring2.position.y=.03;hole.add(ring2);
-const vortexGeo=new THREE.BufferGeometry(),N=300,pos=new Float32Array(N*3),phases=new Float32Array(N),speeds=new Float32Array(N);for(let i=0;i<N;i++){phases[i]=Math.random();speeds[i]=.35+Math.random()*.9}vortexGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));const vortex=new THREE.Points(vortexGeo,new THREE.PointsMaterial({color:0x80edff,size:.075,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(vortex);
+// Embudo profundo: las paredes convergen hacia un fondo negro muy por debajo del borde.
+const bowlProfile=[new THREE.Vector2(.025,-1.55),new THREE.Vector2(.045,-1.25),new THREE.Vector2(.09,-.95),new THREE.Vector2(.2,-.68),new THREE.Vector2(.38,-.43),new THREE.Vector2(.61,-.2),new THREE.Vector2(.82,-.035),new THREE.Vector2(.91,.045)];
+const bowl=new THREE.Mesh(new THREE.LatheGeometry(bowlProfile,72),new THREE.MeshBasicMaterial({color:0x010208,side:THREE.DoubleSide}));bowl.position.y=.1;hole.add(bowl);
+// Núcleo oscuro profundo, sin suelo ni superficie visible dentro del agujero.
+const abyss=new THREE.Mesh(new THREE.CircleGeometry(.48,64),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide}));abyss.rotation.x=-Math.PI/2;abyss.position.y=-1.43;hole.add(abyss);
+const abyssWall=new THREE.Mesh(new THREE.CylinderGeometry(.48,.12,1.15,48,1,true),new THREE.MeshBasicMaterial({color:0x000105,side:THREE.DoubleSide}));abyssWall.position.y=-.82;hole.add(abyssWall);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.94,.075,12,72),new THREE.MeshBasicMaterial({color:0x34dfff}));ring.rotation.x=Math.PI/2;ring.position.y=.04;hole.add(ring);
+const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.14,.018,8,72),new THREE.MeshBasicMaterial({color:0x8cf4ff,transparent:true,opacity:.65}));ring2.rotation.x=Math.PI/2;ring2.position.y=.03;hole.add(ring2);
+const vortexGeo=new THREE.BufferGeometry(),N=220,pos=new Float32Array(N*3),phases=new Float32Array(N),speeds=new Float32Array(N);for(let i=0;i<N;i++){phases[i]=Math.random();speeds[i]=.35+Math.random()*.9}vortexGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));const vortex=new THREE.Points(vortexGeo,new THREE.PointsMaterial({color:0x80edff,size:.075,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(vortex);
 const holeLight=new THREE.PointLight(0x16cfff,3,9);holeLight.position.y=1;hole.add(holeLight);
 const activeSucks=[],MAX_SPARKS=55,sparkPositions=new Float32Array(MAX_SPARKS*3),sparkGeo=new THREE.BufferGeometry();sparkGeo.setAttribute('position',new THREE.BufferAttribute(sparkPositions,3));const sparkPoints=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xffe6a1,size:.11,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(sparkPoints);const bursts=[];
 const pulse={value:0};let cameraShake=0;
@@ -118,7 +126,7 @@ function burstAt(x,z,big=false){
 }
 let last=performance.now(),raf=0;const clock=new THREE.Clock();
 function animate(now){raf=requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;const elapsed=clock.getElapsedTime();let dx=move.x+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),dz=move.z+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0);const l=Math.hypot(dx,dz);if(l>1){dx/=l;dz/=l}hole.position.x=THREE.MathUtils.clamp(hole.position.x+dx*9*dt,-30,30);hole.position.z=THREE.MathUtils.clamp(hole.position.z+dz*9*dt,-30,30);hole.rotation.y+=dt*.9;ring.rotation.z+=dt*.95;ring2.rotation.z-=dt*.72;ring.scale.setScalar(1+Math.sin(elapsed*3.2)*.055);ring2.scale.setScalar(1+Math.sin(elapsed*2.4+1)*.07);holeLight.intensity=2.7+Math.sin(elapsed*4.1)*.55;
-const p=vortexGeo.attributes.position.array;for(let i=0;i<N;i++){phases[i]+=dt*speeds[i]*.28;if(phases[i]>=1)phases[i]-=1;const q=phases[i],a=i*2.399+elapsed*(1.7+speeds[i]),r=.12+q*(1.85+Math.sin(elapsed*2+i)*.12);p[i*3]=hole.position.x+Math.cos(a)*r;p[i*3+1]=.08+q*(1.35+Math.sin(elapsed*2.8+i*.2)*.18);p[i*3+2]=hole.position.z+Math.sin(a)*r}vortexGeo.attributes.position.needsUpdate=true;
+const p=vortexGeo.attributes.position.array;for(let i=0;i<N;i++){phases[i]+=dt*speeds[i]*.28;if(phases[i]>=1)phases[i]-=1;const q=phases[i],a=i*2.399+elapsed*(2.1+speeds[i]),r=.12+q*1.05;p[i*3]=hole.position.x+Math.cos(a)*r;p[i*3+1]=-.02-q*.72;p[i*3+2]=hole.position.z+Math.sin(a)*r}vortexGeo.attributes.position.needsUpdate=true;
 // Inicio y actualización de la succión: los objetos se animan antes de desaparecer.
 for(const obj of [...items,...buildings]){
  if(obj.gone||obj.sucking)continue;const m=obj.mesh,dist=Math.hypot(m.position.x-hole.position.x,m.position.z-hole.position.z);
@@ -140,7 +148,7 @@ for(let i=activeSucks.length-1;i>=0;i--){
  // Inclina los objetos hacia el centro mientras giran y caen.
  if(obj.big){m.rotation.z+=(hole.position.x-obj.startPos.x)*dt*.12;m.rotation.x+=(hole.position.z-obj.startPos.z)*dt*.12}
  if(t>=1){
-  scene.remove(m);obj.gone=true;obj.sucking=false;obj.respawnAt=elapsed+5;activeSucks.splice(i,1);score+=obj.value;eaten++;scoreEl.textContent=score;countEl.textContent=eaten;bump(scoreEl);burstAt(hole.position.x,hole.position.z,obj.big);
+  scene.remove(m);obj.gone=true;obj.sucking=false;obj.respawnAt=elapsed+5;activeSucks.splice(i,1);score+=obj.value;eaten++;score=Math.round(score);scoreEl.textContent=score;countEl.textContent=eaten;bump(scoreEl);burstAt(hole.position.x,hole.position.z,obj.big);
   if(eaten>=10&&level<1||eaten>=25&&level<2||eaten>=45&&level<3||eaten>=75&&level<4){level++;holeRadius=[.92,1.3,1.8,2.45,3.25][level];sizeEl.textContent=(holeRadius/.92).toFixed(1);hole.scale.setScalar(holeRadius/.92);bump(sizeEl);notify()}
  }
 }

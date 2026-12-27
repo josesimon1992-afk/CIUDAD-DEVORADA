@@ -18,3 +18,7 @@ Abre `index.html` mediante un servidor estático local o publica el repositorio 
 
 ## Estado
 Prototipo inicial jugable. Próximas mejoras: animaciones de absorción, colisiones más precisas, mayor variedad visual, audio, menú, niveles y optimización móvil.
+
+
+## Publicación
+El sitio se publica automáticamente en GitHub Pages mediante GitHub Actions.
